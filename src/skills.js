@@ -119,6 +119,8 @@ export function cast(h, i, now, angle) {
     step(dt, p, constrain, enemies, hit) {
       const old = time;
       time += dt;
+      this.clock = time;
+      this.impact = skill.wind;
       const { wind, duration, range } = skill;
       const u = MathUtils.smoothstep(time, wind, duration);
       this.weight =

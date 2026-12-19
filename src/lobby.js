@@ -1,5 +1,6 @@
 import * as T from "three";
-import { warrior, group, part, bake } from "./models.js";
+import { knightRig, loadKnight, loadWorld } from "./assets.js";
+import { group, part, bake } from "./models.js";
 import { skills } from "./skills.js";
 import { loading } from "./boot.js";
 import { sound } from "./combat.js";
@@ -27,11 +28,12 @@ const catalog = [
     role: "Fighter",
     portrait: "./aurel.svg",
     desc: "A sword guardian who breaks enemy lines and shields the Crossing.",
-    factory: warrior,
+    factory: knightRig,
   },
 ];
 const hero = catalog[0];
-export function prepare() {
+export async function prepare() {
+  await loadKnight();
   renderer = new T.WebGLRenderer({
     canvas: $("game"),
     alpha: true,
@@ -275,7 +277,7 @@ async function launch() {
             [...$("versus").querySelectorAll("img")].map((el) => el.decode()),
           ),
         async () => {
-          match = await import("./main.js");
+          [match] = await Promise.all([import("./main.js"), loadWorld()]);
         },
         () => {
           cancelAnimationFrame(frame);
