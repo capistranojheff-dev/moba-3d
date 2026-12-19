@@ -1,3 +1,4 @@
+import { scenery, batchProps } from "./assets.js";
 import * as T from "three";
 import { group, part, bake } from "./models.js";
 
@@ -12,6 +13,7 @@ export const lanes = [-16, 0, 16],
 function tile(parent) {
   const cells = new Map();
   for (const m of [...parent.children]) {
+    if (m.isInstancedMesh) continue;
     const { x, z } = m.position;
     const key = Math.floor(x / 14) + "," + Math.floor(z / 14);
     if (!cells.has(key)) cells.set(key, group(parent));
@@ -29,6 +31,10 @@ export function battlefield(scene) {
     water = group(scene),
     trees = group(scene);
   const put = (...a) => part(land, ...a);
+  const stones = [],
+    leaves = [],
+    reeds = [],
+    lilies = [];
   const blocks = [],
     forts = [];
   const clusters = new Map();
@@ -200,6 +206,18 @@ export function battlefield(scene) {
       pine(s * (34 + rand() * 2), i, 1.2);
     }
   for (const cluster of clusters.values()) {
+    if (scenery("tree_single_A")) {
+      for (const [index, key] of ["tree_single_A", "tree_single_B"].entries()) {
+        batchProps(
+          trees,
+          key,
+          cluster
+            .filter((_, i) => i % 2 === index)
+            .map(([x, z, k]) => [x, 0, z, k * 3, x + z]),
+        );
+      }
+      continue;
+    }
     const batch = new T.InstancedMesh(
       template.geometry,
       template.material,
@@ -236,6 +254,14 @@ export function battlefield(scene) {
     );
     if (Math.abs(Math.abs(z) - 8) < 1.6) continue;
     if (rand() < 0.17) {
+      if (scenery("tree_single_B")) {
+        leaves.push(
+          [x, 0, z, 1.9, x, 0.77],
+          [x + 0.58, 0, z, 1.72, z, 0.88],
+          [x + 0.96, 0, z, 1.45, x, 0.55],
+        );
+        continue;
+      }
       for (let j = 0; j < 3; j++)
         put(
           "rock",
@@ -259,6 +285,20 @@ export function battlefield(scene) {
           0.32 + rand() * 0.24,
         );
   }
+  for (let i = -21; i <= 21; i++) {
+    if (onRoad(i)) continue;
+    const side = i % 2 ? 1 : -1;
+    stones.push([2.55 * side, -0.13, i, 3.6, i]);
+    reeds.push([2.09 * side, -0.06, i + 0.2, 4, i]);
+    lilies.push([-1.55 * side, -0.028, i + 0.4, 2.1, i]);
+  }
+  for (const [x, z] of blocks)
+    if (Math.abs(z) === 4 || Math.abs(z) === 12)
+      stones.push([x, 0.1, z - 0.5, 4, z + x]);
+  batchProps(land, "rock_single_C", stones);
+  batchProps(land, "tree_single_B", leaves);
+  batchProps(detail, "waterplant_A", reeds);
+  batchProps(detail, "waterlily_B", lilies);
   tile(detail);
   // Merge solid terrain separately from small detail for the low setting.
   tile(land);

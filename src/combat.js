@@ -32,6 +32,8 @@ export function action(index, cast = false) {
     step(dt, moving) {
       const before = time;
       time += dt;
+      this.clock = time;
+      this.impact = impact;
       const end = impact + 0.14;
       this.hit = before < impact && time >= impact;
       this.weight =
@@ -136,11 +138,32 @@ export function effects(scene, root, hud) {
   let pulseTime = 0,
     cursor = 0,
     count = 0;
-  const sparks = Array.from({ length: 24 }, () => {
-    const mesh = new T.Mesh(
-      new T.OctahedronGeometry(0.085),
-      new T.MeshBasicMaterial({ color: 0xffdc64 }),
+  const flare = document.createElement("canvas");
+  flare.width = flare.height = 64;
+  const ctx = flare.getContext("2d"),
+    glow = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  glow.addColorStop(0, "#fffff5");
+  glow.addColorStop(0.24, "#ffda63e0");
+  glow.addColorStop(1, "#ff7b0000");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 64, 64);
+  const texture = new T.CanvasTexture(flare);
+  const flashes = Array.from({ length: 6 }, () => {
+    const sprite = new T.Sprite(
+      new T.SpriteMaterial({
+        map: texture,
+        depthWrite: false,
+        blending: T.AdditiveBlending,
+      }),
     );
+    sprite.visible = false;
+    scene.add(sprite);
+    return sprite;
+  });
+  const shard = new T.OctahedronGeometry(0.085),
+    gold = new T.MeshBasicMaterial({ color: 0xffdc64 });
+  const sparks = Array.from({ length: 24 }, () => {
+    const mesh = new T.Mesh(shard, gold);
     mesh.visible = false;
     scene.add(mesh);
     return { mesh, v: new T.Vector3(), life: 0 };
@@ -160,6 +183,11 @@ export function effects(scene, root, hud) {
     },
     impact(e, damage, high) {
       e.flash = 0.115;
+      const flash = flashes[count % flashes.length];
+      flash.visible = true;
+      flash.material.opacity = 1;
+      flash.position.copy(e.model.position);
+      flash.position.y += e.minion ? 0.68 : 1.22;
       const n = numbers[count++ % numbers.length];
       n.life = 0.65;
       n.el.hidden = false;
@@ -201,12 +229,19 @@ export function effects(scene, root, hud) {
         pulse.scale.setScalar(3.2 - 0.2 * pulseTime);
         pulse.material.opacity = pulseTime * 3;
       }
+      for (const f of flashes)
+        if (f.visible) {
+          f.material.opacity = Math.max(0, f.material.opacity - dt * 5.6);
+          f.visible = f.material.opacity > 0;
+          f.scale.setScalar(1.7 - f.material.opacity * 0.8);
+        }
       for (const s of sparks)
         if (s.life > 0) {
           s.mesh.visible = (s.life -= dt) > 0;
           s.v.y -= dt * 24;
           s.mesh.position.addScaledVector(s.v, dt);
-          s.mesh.scale.setScalar(Math.max(0, s.life * 5));
+          s.mesh.scale.set(1, 2.2, 0.8).multiplyScalar(Math.max(0, s.life * 4));
+          s.mesh.rotation.z += dt * 12;
         }
       for (const n of numbers)
         if (n.life > 0) {

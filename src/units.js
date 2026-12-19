@@ -1,9 +1,16 @@
+import { footman } from "./assets.js";
 import { group, part, bake } from "./models.js";
 import { lanes } from "./world.js";
 import { fortTarget } from "./forts.js";
 import { gain } from "./skills.js";
 
 function soldier(scene, team, kind) {
+  const model = kind === "hero" ? null : footman(team, kind === "ranged");
+  if (model) {
+    model.scale.setScalar(0.6);
+    scene.add(model);
+    return model;
+  }
   const m = group(scene),
     c = team === 1 ? 0x297aff : 0xe44350;
   const champion = kind === "hero",
@@ -200,6 +207,7 @@ export function simulate(all, h, dt, constrain, onHit) {
       e.credit = 0;
       e.wait = 0.5;
     }
+    e.moving = false;
     if (!e.attack || e.stun > 0) continue;
     const p = e.model.position,
       camp = e.kind === "camp";
@@ -240,6 +248,7 @@ export function simulate(all, h, dt, constrain, onHit) {
         1,
         (dt * (e.minion ? 2.05 : camp ? 2.4 : 2.75)) / distance,
       );
+      e.moving = true;
       p.x += dx * step;
       p.z += dz * step;
       constrain(p);

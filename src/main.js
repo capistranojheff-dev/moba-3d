@@ -1,3 +1,5 @@
+import { march } from "./assets.js";
+import { bladeEffects } from "./blade.js";
 import { terrainFinish, softShadow } from "./surfaces.js";
 import { spells, shop } from "./spells.js";
 import { player, cast, reason, skills } from "./skills.js";
@@ -35,6 +37,7 @@ export function prepareMatch(renderer, config, audio, finish) {
     drawTerrain = terrainFinish(land, scene);
   for (const f of forts) shade(f.model, f.core ? 2 : 1.28);
   shade(hero.root, 0.76);
+  const trail = bladeEffects(scene, hero.sword);
   const h = player(hero.root);
   Object.assign(h, {
     score: { kills: 0, deaths: 0, assists: 0, blue: 0, red: 0 },
@@ -71,6 +74,15 @@ export function prepareMatch(renderer, config, audio, finish) {
   };
   const special = skillEffects(scene);
   for (const e of units) {
+    if (e.kind === "hero") {
+      scene.remove(e.model);
+      e.rig = config.hero.factory(scene, true);
+      e.flashMaterial = e.rig.armor;
+      e.model = e.rig.root;
+      e.model.position.copy(e.home);
+      e.model.scale.setScalar(matchScale);
+      e.previous = e.home.clone();
+    }
     if (!e.structure) shade(e.model, 0.65);
     e.bar = $("enemy").cloneNode(true);
     e.bar.removeAttribute("id");
@@ -266,9 +278,7 @@ export function prepareMatch(renderer, config, audio, finish) {
       velocity.setScalar(0);
     }
     h.flash = Math.max(0, h.flash - dt);
-    hero.root.rotation.x = h.hp
-      ? h.flash * 0.78
-      : -1.48 * T.MathUtils.smoothstep(6 - h.timer, 0, 0.56);
+    hero.root.rotation.x = h.hp ? h.flash * 0.78 : 0;
     hero.root.visible = h.hp > 0 || h.timer > 5.1;
     direction.set(input.x, 0, input.z).clampLength(0, 1);
     magic.update(dt, !!pose || input.attacking || direction.lengthSq() > 0);
@@ -287,9 +297,7 @@ export function prepareMatch(renderer, config, audio, finish) {
       const diff = pose.angle - pose.from;
       pose.facing = Math.max(pose.facing || 0, pose.weight);
       hero.root.rotation.y =
-        pose.from +
-        Math.atan2(Math.sin(diff), Math.cos(diff)) * pose.facing +
-        pose.turn;
+        pose.from + Math.atan2(Math.sin(diff), Math.cos(diff)) * pose.facing;
       if (pose.hit && pose.index === 0) fx.pulse(p);
       if (pose.hit && pose.index === 2) {
         shake = 0.23;
@@ -320,7 +328,9 @@ export function prepareMatch(renderer, config, audio, finish) {
       if ($("audio").checked) audio.play(false, pose.index);
     }
     if (pose?.done) pose = null;
-    hero.animate(elapsed, dt, velocity.length() * move, pose ?? undefined);
+    hero.animate(elapsed, dt, velocity.length() * move, pose ?? undefined, h);
+    hero.armor.emissive.setRGB(h.flash * 3, h.flash * 0.8, 0);
+    trail(dt, pose, high);
     $("attack").classList.toggle("busy", !!pose && !pose.cast);
     if (h.level !== oldLevel) {
       special.level(p);
@@ -361,13 +371,34 @@ export function prepareMatch(renderer, config, audio, finish) {
         e.bar.hidden = true;
         continue;
       }
-      e.model.rotation.x = e.structure
-        ? 0
-        : e.hp
-          ? e.flash * 1.4 - (e.wait > 0.73 ? 0.24 : 0)
-          : 1.5 * T.MathUtils.smoothstep(0.52 - e.fall, 0, 0.52);
+      if (e.minion) march(e, elapsed);
+      if (e.rig) {
+        const near = p.distanceToSquared(e.model.position) < 260;
+        e.model.visible = near;
+        if (near) {
+          const speed = e.previous.distanceTo(e.model.position) > 0.001 ? 1 : 0;
+          const strike =
+            e.wait > 0.45
+              ? { clock: 0.95 - e.wait, index: 0, impact: 0.14 }
+              : null;
+          e.rig.animate(
+            elapsed,
+            dt,
+            speed,
+            strike,
+            e.hp ? null : { hp: 0, timer: 6 - (0.52 - e.fall) },
+          );
+        }
+        e.previous.copy(e.model.position);
+      }
+      e.model.rotation.x =
+        e.structure || e.rig
+          ? 0
+          : e.hp
+            ? e.flash * 1.4 - (e.wait > 0.73 ? 0.24 : 0)
+            : 1.5 * T.MathUtils.smoothstep(0.52 - e.fall, 0, 0.52);
       e.bar.classList.toggle("stunned", e.stun > 0);
-      e.model.children[0].material.emissive.setRGB(
+      (e.flashMaterial ?? e.model.children[0].material).emissive.setRGB(
         e.flash * 6,
         e.flash * 3,
         e.flash,

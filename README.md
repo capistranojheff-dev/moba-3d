@@ -1,6 +1,6 @@
 # Dawnspire — The Verdant Crossing
 
-An original single-player three-lane 3D training battlefield for mobile browsers. All models, animations and interface artwork are generated locally with Three.js, CSS and SVG. No account, game server, API key or asset download is needed to play.
+An original single-player three-lane 3D training battlefield for mobile browsers. The game ships with locally hosted KayKit models and animations, plus original Dawnspire artwork and effects. See [asset sources and licenses](ASSET_CREDITS.md). No account, game server, API key or separate asset installation is needed.
 
 ## Publish from your phone
 
@@ -60,7 +60,8 @@ Run `npm run build` and then `npm run preview` to test the static site. Vite use
 - `src/units.js` controls waves, enemy AI, rewards and respawn.
 - `src/skill-ui.js` and `src/skill-fx.js` handle touch aiming, upgrades, targeting previews and reusable effects.
 - `src/display.js` manages orientation, settings and minimap coordinates.
-- `src/models.js` builds the articulated warrior and batches static geometry.
+- `src/assets.js` loads the local GLBs, plays skeletal clips and batches scenery. `src/blade.js` follows the animated sword to draw its trail.
+- `src/models.js` provides geometry helpers and the earlier warrior rig used by the original simulation tests.
 - `src/world.js` generates the seeded terrain, bases, river, target and movement limits.
 - `src/input.js` handles independent pointer capture and keyboard input.
 - `index.html` and `src/style.css` provide the responsive interface.

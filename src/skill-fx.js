@@ -93,10 +93,20 @@ export function skillEffects(scene) {
   bake(wave);
   const shock = new T.Mesh(
     new T.RingGeometry(5.32, 5.6, 40, 1, Math.PI / 2 - halfCone, 2 * halfCone),
-    new T.MeshBasicMaterial({ color: 0xffeb9c, side: T.DoubleSide }),
+    new T.MeshBasicMaterial({
+      color: 0xffeb9c,
+      side: T.DoubleSide,
+      transparent: true,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+    }),
   );
   shock.rotation.x = Math.PI / 2;
-  wave.add(shock);
+  const ripple = shock.clone();
+  ripple.material = shock.material.clone();
+  ripple.scale.setScalar(0.8);
+  ripple.position.y = 0.07;
+  wave.add(shock, ripple);
   slam.scale.setScalar(skills[2].range / 5.6);
   slam.visible = false;
   const dust = new T.OctahedronGeometry(0.11),
@@ -159,6 +169,9 @@ export function skillEffects(scene) {
       }
       slam.visible = (timer -= dt) > 0;
       wave.visible = timer > 0.69;
+      shock.material.opacity = T.MathUtils.smoothstep(timer, 0.69, 0.88);
+      ripple.material.opacity = 0.65 * shock.material.opacity;
+      ripple.scale.setScalar(1.35 - 0.63 * timer);
       wave.scale.setScalar(Math.min(1, (1.08 - timer) * 4));
       for (const a of particles)
         if (a.life > 0) {
