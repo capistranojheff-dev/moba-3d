@@ -10,6 +10,7 @@
     <link rel="icon" href="data:," />
     <title>Dawnspire • The Verdant Crossing</title>
     <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/phase4.css" />
   </head>
   <body>
     <canvas id="game"></canvas>
@@ -24,8 +25,8 @@
         </symbol>
       </defs>
     </svg>
-    <section id="menu" hidden>
-      <div class="title">
+    <section id="splash">
+      <div>
         <svg viewBox="0 0 200 80" class="crest" fill="currentColor">
           <path
             id="wing"
@@ -40,10 +41,51 @@
           />
         </svg>
         <h1>Dawnspire</h1>
-        <p>THE VERDANT CROSSING</p>
-        <button id="play">Play</button>
-        <small>SOLO TRAINING</small>
       </div>
+    </section>
+    <section id="menu" hidden>
+      <button id="profile">
+        <img src="./aurel.svg" alt="" /><span id="username"></span>
+      </button>
+      <div id="brand">DAWNSPIRE</div>
+      <nav>
+        <button id="heroes">♜　Heroes</button
+        ><button id="prep">⚔　Preparation</button
+        ><button id="collection">✧　Collection</button
+        ><button id="inventory">◈　Inventory</button>
+      </nav>
+      <div id="caption">
+        THE SUNWARDEN
+        <h2>Aurel</h2>
+      </div>
+      <button id="play" class="golden">Battle　❯</button>
+    </section>
+    <section id="modes" class="panel" hidden>
+      <button class="back">‹　Back</button>
+      <h2>Choose your battle</h2>
+      <div id="choices"></div>
+      <div id="config"></div>
+      <button id="pick" class="golden">Select hero　❯</button>
+    </section>
+    <section id="roster" class="panel" hidden>
+      <button class="back">‹　Back</button>
+      <h2>Choose your hero</h2>
+      <div id="filters"></div>
+      <div id="cards"></div>
+      <div id="bio"></div>
+      <button id="confirm" class="golden">Confirm　❯</button>
+    </section>
+    <section id="info" class="panel" hidden>
+      <div class="paper">
+        <h2 id="infoTitle"></h2>
+        <div id="infoBody"></div>
+        <button id="closeInfo">Done</button>
+      </div>
+    </section>
+    <section id="results" class="panel" hidden>
+      <h2 id="outcome"></h2>
+      <div id="summary"></div>
+      <button class="golden" id="home">Main lobby</button>
     </section>
     <section id="hud" hidden>
       <div id="map">
@@ -51,11 +93,20 @@
         ><span id="lane">Mid</span>
       </div>
       <div id="stats">
-        <span id="time">00:00</span><b id="gold">0</b
-        ><span id="fps">— FPS</span>
+        <b id="blue">0</b><span id="time">00:00</span><b id="red">0</b>
+      </div>
+      <span id="fps">— FPS</span>
+      <div id="wallet">
+        <span id="kda">0 / 0 / 0</span
+        ><button id="shop">▣ <b id="gold">0</b></button>
+      </div>
+      <div id="spells">
+        <button id="recall"><i>◎</i>Recall</button
+        ><button id="regen"><i>✚</i>Regen</button
+        ><button id="blink"><i>➤</i>Blink</button>
       </div>
       <div id="bars">
-        <strong id="level">1</strong>
+        <span id="tag"></span><strong id="level">1</strong>
         <div id="health"></div>
         <div id="mana"></div>
         <div id="exp"></div>
@@ -122,15 +173,16 @@
           </select></label
         >
         <label
-          >Effects
+          >Graphics
           <select id="quality">
             <option>High</option>
+            <option>Medium</option>
             <option>Low</option>
           </select></label
         >
         <label>Sound <input id="audio" type="checkbox" checked /></label>
         <label>Hit stop <input id="stop" type="checkbox" checked /></label>
-        <button id="newGame" onclick="location.reload()">New match</button>
+        <button id="newGame">Lobby</button>
         <button id="resume">Done</button>
       </div>
     </section>
@@ -141,10 +193,20 @@
         Turn sideways to enter Dawnspire
       </div>
     </section>
-    <section id="status" role="status">Preparing the crossing…</section>
+    <section id="status" role="status" hidden>
+      <div id="art"><img src="./aurel.svg" alt="" /></div>
+      <div id="loadBody">
+        <h2>Dawnspire</h2>
+        <div id="versus"></div>
+        <div id="meter"><div id="fill"></div></div>
+        <span id="percent"></span>
+        <div id="tip"></div>
+      </div>
+    </section>
     <script>
       function fail(message) {
         const el = document.getElementById("status");
+        document.getElementById("splash").hidden = true;
         el.hidden = false;
         el.textContent = message;
         const retry = document.createElement("button");
@@ -161,6 +223,6 @@
         true,
       );
     </script>
-    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="./src/boot.js"></script>
   </body>
 </html>

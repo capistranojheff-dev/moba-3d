@@ -5,7 +5,7 @@ export const skills = [
     levels: [1, 3, 5, 7, 9, 11],
     cost: 40,
     cd: 6,
-    range: 4,
+    range: 3.2,
     base: 58,
     gain: 22,
     wind: 0.15,
@@ -17,7 +17,7 @@ export const skills = [
     levels: [2, 3, 5, 7, 9, 11],
     cost: 50,
     cd: 9,
-    range: 6,
+    range: 5,
     base: 52,
     gain: 20,
     wind: 0.1,
@@ -29,7 +29,7 @@ export const skills = [
     levels: [4, 8, 12],
     cost: 100,
     cd: 35,
-    range: 5.6,
+    range: 4.5,
     base: 166,
     gain: 80,
     wind: 0.46,
@@ -136,11 +136,11 @@ export function cast(h, i, now, angle) {
           const dx = e.model.position.x - p.x,
             dz = e.model.position.z - p.z,
             d = Math.hypot(dx, dz);
-          if (d > (i === 1 ? 1.32 : range)) continue;
+          if (d > (i === 1 ? 1.05 : range)) continue;
           if (i === 2 && dx * dir.x + dz * dir.z < d * Math.cos(halfCone))
             continue;
           touched.add(e);
-          if (i === 2) e.stun = 1.4;
+          if (i === 2 && !e.structure) e.stun = 1.4;
           hit(e, skill.base + (h.ranks[i] - 1) * skill.gain + h.attack);
         }
       };

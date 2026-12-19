@@ -49,7 +49,10 @@ export function display(resize, reset) {
     enter,
     get paused() {
       return (
-        document.hidden || innerHeight >= innerWidth || !$("options").hidden
+        document.hidden ||
+        !$("info").hidden ||
+        innerHeight >= innerWidth ||
+        !$("options").hidden
       );
     },
   };
@@ -72,18 +75,27 @@ export function minimap() {
   rect(0, 0, 5, 42, "#2676a1");
   for (const z of lanes) {
     rect(0, z, 52, 2, "#d3b579");
-    for (const s of [-1, 1])
-      rect(
-        s * 17,
-        z + (z < 0 ? -2.7 : 2.7),
-        2.6,
-        2.6,
-        s < 0 ? "#43adff" : "#ff5656",
-      );
   }
   for (const [x, z] of camps) rect(x, z, 2, 2, "#dd93fd");
   const dot = $("map").firstElementChild;
-  return (p) => {
+  const terrain = c.getImageData(0, 0, 320, 210);
+  let last = -1;
+  return (p, units) => {
+    if (performance.now() - last > 150) {
+      last = performance.now();
+      c.putImageData(terrain, 0, 0);
+      for (const e of units)
+        if (e.hp && (e.kind === "tower" || e.kind === "hero" || e.minion)) {
+          const w = e.minion ? 0.95 : e.structure ? 2.6 : 2.1;
+          rect(
+            e.model.position.x,
+            e.model.position.z,
+            w,
+            w,
+            e.team === 1 ? "#52cfff" : "#ff5b58",
+          );
+        }
+    }
     dot.style.left = 50 + (50 * p.x) / bounds.x + "%";
     dot.style.top = 50 + (50 * p.z) / bounds.z + "%";
     $("lane").textContent =

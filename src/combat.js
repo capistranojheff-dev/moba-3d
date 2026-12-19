@@ -1,10 +1,15 @@
 import * as T from "three";
 
-const range = 2.55;
+export const range = 2.04;
+export const distanceToTarget = (e, p) =>
+  Math.max(
+    0,
+    p.distanceTo(e.model.position) - (e.structure ? (e.core ? 1.1 : 0.65) : 0),
+  );
 export function nearest(enemies, p, r = range) {
   let target = null;
   for (const e of enemies) {
-    const d = p.distanceTo(e.model.position);
+    const d = distanceToTarget(e, p);
     if (e.hp > 0 && d <= r) {
       target = e;
       r = d;
@@ -89,7 +94,7 @@ export function sound() {
       rush.start();
       src.type = hit ? "triangle" : "sine";
       src.frequency.setValueAtTime(
-        hit ? (index === 3 ? 170 : 530) : 320 - index * 55,
+        hit ? (index === 3 ? 170 : 530 - index * 55) : 320 - index * 55,
         t,
       );
       src.frequency.exponentialRampToValueAtTime(hit ? 54 : 83, t + 0.12);
@@ -122,7 +127,9 @@ export function effects(scene, root, hud) {
   }
   const arc = ring(1.94, 2.08, 1.96),
     pulse = ring(0.95, 1, Math.PI * 2);
-  root.add(arc);
+  const edge = ring(2.09, 2.14, 1.75);
+  edge.material.color.setHex(0x91ffff);
+  root.add(arc, edge);
   scene.add(pulse);
   pulse.rotation.x = -Math.PI / 2;
   pulse.material.color.setHex(0x69ffff);
@@ -170,6 +177,7 @@ export function effects(scene, root, hud) {
     },
     update(dt, pose, label) {
       arc.visible = !!pose?.trail;
+      edge.visible = arc.visible;
       if (arc.visible) {
         const reverse = pose.index === 1 ? -1 : 1;
         arc.rotation.order = "YXZ";
@@ -183,11 +191,14 @@ export function effects(scene, root, hud) {
           arc.rotation.set(0, Math.PI / 2, Math.PI - pose.sweep);
           arc.position.y = 1.19;
         }
+        edge.position.copy(arc.position);
+        edge.quaternion.copy(arc.quaternion);
+        edge.material.opacity = 0.65 * (1 - Math.abs(pose.sweep));
         arc.material.opacity = 0.86 * (1 - 0.65 * Math.abs(pose.sweep));
       }
       pulse.visible = (pulseTime -= dt) > 0;
       if (pulse.visible) {
-        pulse.scale.setScalar(4 - 0.2 * pulseTime);
+        pulse.scale.setScalar(3.2 - 0.2 * pulseTime);
         pulse.material.opacity = pulseTime * 3;
       }
       for (const s of sparks)

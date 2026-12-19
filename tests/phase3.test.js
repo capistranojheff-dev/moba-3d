@@ -82,7 +82,7 @@ for (const [i, s] of skills.entries())
     assert.ok(a.done);
     assert.deepEqual(hits, i === 0 ? units.slice(0, 2) : [units[0]]);
     if (i === 0) assert.equal(a.turn, 2 * Math.PI);
-    if (i === 1) assert.ok(Math.abs(rig.root.position.x - 6) < 0.001);
+    if (i === 1) assert.ok(Math.abs(rig.root.position.x - s.range) < 0.001);
     if (i === 2) assert.equal(units[0].stun, 1.4);
     h.mana = 0;
     assert.equal(reason(h, i, 50), "Insufficient mana");

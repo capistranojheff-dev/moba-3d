@@ -59,6 +59,7 @@ export function bake(g) {
   return mesh;
 }
 
+export const matchScale = 0.7;
 export function warrior(scene) {
   const root = group(scene),
     body = group(root, 0, 0.84);
