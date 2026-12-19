@@ -50,6 +50,20 @@ export function sound() {
         ctx.resume().catch(() => {});
       } catch {}
     },
+    level() {
+      if (!ctx || ctx.state !== "running") return;
+      for (const [i, f] of [523, 659, 784, 1046].entries()) {
+        const o = ctx.createOscillator(),
+          g = ctx.createGain(),
+          t = ctx.currentTime + i * 0.085;
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.12, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+        o.connect(g).connect(ctx.destination);
+        o.start(t);
+        o.stop(t + 0.37);
+      }
+    },
     play(hit, index) {
       if (!ctx || ctx.state !== "running") return;
       const src = ctx.createOscillator(),
@@ -74,10 +88,16 @@ export function sound() {
       rush.connect(filter).connect(gain);
       rush.start();
       src.type = hit ? "triangle" : "sine";
-      src.frequency.setValueAtTime(hit ? 530 : 320 - index * 55, t);
+      src.frequency.setValueAtTime(
+        hit ? (index === 3 ? 170 : 530) : 320 - index * 55,
+        t,
+      );
       src.frequency.exponentialRampToValueAtTime(hit ? 54 : 83, t + 0.12);
       gain.gain.setValueAtTime(0.001, t);
-      gain.gain.exponentialRampToValueAtTime(hit ? 0.24 : 0.085, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(
+        hit ? (index === 3 ? 0.48 : 0.24) : 0.085,
+        t + 0.012,
+      );
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
       src.connect(gain).connect(ctx.destination);
       src.start();
