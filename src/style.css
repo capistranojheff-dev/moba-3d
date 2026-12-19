@@ -452,3 +452,145 @@ input {
     font-size: 0.85vw;
   }
 }
+#bars #mana {
+  height: 4px;
+  background: #43bdff;
+  margin-top: 1px;
+}
+#bars #exp {
+  height: 3px;
+  background: #ffce4e;
+  margin-top: 1px;
+}
+#bars {
+  background: #13172c;
+}
+#level {
+  line-height: 20px;
+}
+#actions .skill {
+  position: absolute;
+  border-radius: 50%;
+  background: none;
+}
+#actions .spell {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 12%;
+  background: radial-gradient(#7fdbff, #2648a0 61%, #091b3e);
+  color: white;
+}
+#actions #cleave {
+  background: radial-gradient(#ffb538, #b3340c 65%, #431825);
+}
+.spell svg {
+  width: 100%;
+  height: 100%;
+}
+#actions .locked .spell {
+  filter: grayscale(0.9) brightness(0.75);
+}
+#actions .dry .spell {
+  border-color: #459aff;
+}
+#actions .plus {
+  width: 1.52em;
+  height: 1.52em;
+  left: -28%;
+  top: -38%;
+  font: bold 0.99em/1 system-ui;
+  background: linear-gradient(#fff7b1, #ffaf28);
+  color: #39200b;
+  padding: 0;
+  z-index: 2;
+}
+.rank {
+  position: absolute;
+  bottom: -12%;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 700 clamp(10px, 1.38vw, 14px) system-ui;
+  background: #08162f;
+  border-radius: 5px;
+  padding: 1px 4px;
+  white-space: nowrap;
+  color: #ffe399;
+}
+.seconds {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: bold 1em system-ui;
+  text-shadow: 1px 2px 4px black;
+  border-radius: 50%;
+  background: conic-gradient(#04132ed9 var(--cd), transparent 0);
+}
+#cancel,
+#hint,
+#points,
+#dead {
+  position: absolute;
+  background: #071931e8;
+  border: 1px solid #ddbd78;
+  padding: 5px 10px;
+  border-radius: 10px;
+  color: #ffe39a;
+  font-size: clamp(11px, 1.55vw, 16px);
+}
+#points {
+  right: var(--edge);
+  top: calc(max(12px, env(safe-area-inset-top)) + 47px);
+}
+#cancel {
+  top: 20%;
+  right: calc(var(--edge) + 13vw);
+  color: white;
+  border: 2px solid #ff9189;
+  background: #621b39da;
+  padding: 12px 18px;
+  z-index: 3;
+}
+#cancel.over {
+  background: #ec3045;
+}
+#hint,
+#dead {
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+#hint {
+  bottom: max(6%, env(safe-area-inset-bottom));
+  max-width: 37%;
+}
+#dead {
+  top: 34%;
+  font-size: 18px;
+}
+#newGame {
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+.enemy.ally div {
+  background: #52aeff;
+}
+.enemy.stunned:after {
+  content: "✦";
+  position: absolute;
+  color: #ffed9a;
+  left: 44%;
+  bottom: 4px;
+  text-shadow: 1px 2px #170a35;
+}
+#level.up {
+  animation: rise 0.8s ease-out;
+}
+@keyframes rise {
+  35% {
+    box-shadow: 0 0 16px 6px gold;
+    color: gold;
+    scale: 1.38;
+  }
+}

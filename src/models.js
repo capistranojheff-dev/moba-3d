@@ -137,7 +137,7 @@ export function warrior(scene) {
       stride = T.MathUtils.damp(stride, speed, 19, dt);
       phase += dt * (6 + stride * 9) * Math.min(1, stride * 5);
       const { weight = 0, sweep = 0, index = 0, cast = false } = pose;
-      const overhead = index === 2 && !cast;
+      const overhead = index === 2;
       const swing = Math.sin(phase) * stride;
       const twist = overhead
         ? -0.06 - sweep * 0.32
@@ -153,12 +153,30 @@ export function warrior(scene) {
         0.17 * swing * (1 - weight) + weight * (twist + 0.51),
         -0.055 * swing - 0.11 * weight * twist,
       );
+      if (cast) {
+        if (index === 0) {
+          body.rotation.y = weight * 0.48;
+          body.rotation.z = 0.17 * weight;
+        }
+        if (index === 1) {
+          body.rotation.x += weight * 0.4;
+          body.rotation.y = 0.46 * weight;
+          body.position.z += weight * 0.27;
+        }
+        if (index === 2) {
+          body.rotation.x += weight * (sweep * 0.28 + 0.09);
+          body.position.y -= weight * 0.12;
+        }
+      }
       for (let i = 0; i < 2; i++) {
         const s = i ? 1 : -1,
           lift = Math.max(0, s * Math.cos(phase)) * stride;
         const bend = 0.98 * lift + 0.26 * drive;
         const thigh =
-          s * swing * 0.72 - bend * 0.5 + s * 0.34 * drive * (1 - stride);
+          s * swing * 0.72 -
+          bend * 0.5 +
+          s * 0.34 * drive * (1 - stride) +
+          (cast && index === 1 ? s * 0.6 * weight : 0);
         legs[i].rotation.x = thigh;
         legs[i].position.y =
           0.76 -
@@ -167,13 +185,18 @@ export function warrior(scene) {
           0.21 * lift;
         knees[i].rotation.x = bend;
         feet[i].rotation.x = -thigh - bend + 0.33 * lift;
-        const pitch = cast
-          ? -2.25
-          : i
-            ? 0.48
-            : overhead
-              ? -1.55 + sweep * 1.1
-              : -1.48 + sweep * (index === 1 ? -0.53 : 0.28);
+        const pitch =
+          cast && !overhead
+            ? i
+              ? 0.82
+              : index === 0
+                ? -1.37
+                : -1.63
+            : i
+              ? 0.48
+              : overhead
+                ? -1.55 + sweep * 1.1
+                : -1.48 + sweep * (index === 1 ? -0.53 : 0.28);
         arms[i].rotation.set(
           T.MathUtils.lerp(-s * swing * 0.64 - 0.12, pitch, weight),
           0,

@@ -16,9 +16,21 @@ Open the game in a current WebGL 2 browser and turn the phone sideways. **Play**
 
 From the blue base, go up for **EXP**, right for **Mid**, or down for **Gold**. Follow any lane across the bridge to the red base. The purple map markers are jungle camps. The two jungle trails also cross the shallow river. The white dot tracks you. Towers mark defensive positions and do not yet fire.
 
-Drag the left joystick and hold the sword near a bullseye or camp creature. The three-hit combo deals 28, 32 and 40 damage. Each defeated target grants 25 gold and returns after three seconds. The star casts a short-range pulse with a four-second cooldown. On desktop use **WASD**, **Space** and **Q**.
+Drag the joystick to move and hold the sword for a three-hit combo. Tap **+** to learn Whirlwind Slash at level 1, or save your point. Tap a learned skill for quick targeting, or hold and drag to preview the area. Release to cast. Drag onto **× Cancel** before releasing to keep your mana and cooldown. Desktop controls are **WASD**, **Space** and **Q / E / R**.
 
-Use the gear to change camera distance, effects, sound or hit-stop. Choose Low for fewer particles and less vegetation detail. Settings last until reload. Skills II and III are placeholders. Health, mana and level are starting indicators. This training mode has stationary enemies, no progression, multiplayer or win condition. Reload to restart.
+| Skill | Rank unlock levels | Mana | Cooldown | Effect |
+| --- | --- | ---: | ---: | --- |
+| Whirlwind Slash | 1, 3, 5, 7, 9, 11 | 40 | 6 s | Move at reduced speed and hit each nearby enemy once. |
+| Blade Rush | 2, 3, 5, 7, 9, 11 | 50 | 9 s | Dash up to six units. Walls stop the dash. |
+| Titan Cleave | 4, 8, 12 | 100 | 35 s | Strike a forward sector and stun for 1.4 seconds. |
+
+### Training match
+
+Melee and ranged minions advance in all three lanes. Each lane has an enemy hero. Stay within ten units of an enemy minion when it falls for 36 EXP, or 54 in the EXP lane. Last hits give more gold. A hero kill gives 165 EXP. Damage an enemy hero within six seconds of an allied kill for a 92 EXP assist. Jungle monsters award 108 EXP and practice targets award 25.
+
+The bars above your warrior show health, mana and EXP. Each level through 15 grants a skill point and increases health, mana, attack and defense. Upgrade with the gold plus buttons. Mana regenerates anywhere. Return to the blue base to heal. Death triggers a six-second respawn and keeps your progress.
+
+The gear opens camera, effects, sound and hit-stop settings. **New match** reloads the menu and resets progression and settings. This single-player training mode has no victory condition or online multiplayer.
 
 ## Develop in the cloud
 
@@ -34,6 +46,9 @@ Run `npm run build` and then `npm run preview` to test the static site. Vite use
 
 - `src/main.js` runs rendering, camera follow, combat and HUD updates.
 - `src/combat.js` handles action timing, procedural sound and pooled effects.
+- `src/skills.js` defines progression, skill balance, timing, damage areas and dash collision.
+- `src/units.js` controls waves, enemy AI, rewards and respawn.
+- `src/skill-ui.js` and `src/skill-fx.js` handle touch aiming, upgrades, targeting previews and reusable effects.
 - `src/display.js` manages orientation, settings and minimap coordinates.
 - `src/models.js` builds the articulated warrior and batches static geometry.
 - `src/world.js` generates the seeded terrain, bases, river, target and movement limits.

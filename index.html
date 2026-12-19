@@ -55,19 +55,57 @@
         ><span id="fps">— FPS</span>
       </div>
       <div id="bars">
-        <strong>1</strong>
-        <div></div>
-        <div></div>
+        <strong id="level">1</strong>
+        <div id="health"></div>
+        <div id="mana"></div>
+        <div id="exp"></div>
       </div>
       <div id="enemy" hidden><div></div></div>
       <div id="stick"><i></i></div>
+      <div id="points"></div>
+      <div id="hint" hidden></div>
+      <div id="dead" hidden></div>
+      <div id="cancel" hidden>× Cancel</div>
       <div id="actions">
         <button id="attack" aria-label="Attack">
           <svg viewBox="0 0 64 64"><use href="#blade" /></svg>
         </button>
-        <button class="skill" id="cast" aria-label="Cast pulse">✦</button
-        ><button class="skill" disabled>II</button
-        ><button class="skill" disabled>III</button>
+        <div class="skill">
+          <button class="spell" id="cast" aria-label="Whirlwind Slash">
+            <svg viewBox="0 0 40 40">
+              <path
+                fill="currentColor"
+                d="M4 19Q14 3 29 13Q21 5 12 10Q23 1 32 14L37 10L34 24L20 20L26 16Q16 11 4 19M36 23Q24 40 11 27L5 31L7 18L20 22L14 25Q23 32 36 23"
+              /></svg
+            ><b class="seconds"></b><span class="rank"></span></button
+          ><button class="plus" aria-label="Upgrade Whirlwind Slash" hidden>
+            +
+          </button>
+        </div>
+        <div class="skill">
+          <button class="spell" id="rush" aria-label="Blade Rush">
+            <svg viewBox="0 0 40 40">
+              <path
+                fill="currentColor"
+                d="M2 32L24 9L36 5L32 17L12 35L20 21ZM3 21L13 10L19 10L8 21Z"
+              /></svg
+            ><b class="seconds"></b><span class="rank"></span></button
+          ><button class="plus" aria-label="Upgrade Blade Rush" hidden>
+            +
+          </button>
+        </div>
+        <div class="skill">
+          <button class="spell" id="cleave" aria-label="Titan Cleave">
+            <svg viewBox="0 0 40 40">
+              <path
+                fill="currentColor"
+                d="M20 2L25 13L22 25L32 18L29 28L38 25L33 34L7 34L2 25L11 28L8 18L18 25L15 13Z"
+              /></svg
+            ><b class="seconds"></b><span class="rank"></span></button
+          ><button class="plus" aria-label="Upgrade Titan Cleave" hidden>
+            +
+          </button>
+        </div>
       </div>
     </section>
     <button id="full" aria-label="Toggle fullscreen" hidden>⛶</button>
@@ -92,6 +130,7 @@
         >
         <label>Sound <input id="audio" type="checkbox" checked /></label>
         <label>Hit stop <input id="stop" type="checkbox" checked /></label>
+        <button id="newGame" onclick="location.reload()">New match</button>
         <button id="resume">Done</button>
       </div>
     </section>
