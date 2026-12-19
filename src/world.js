@@ -1,6 +1,7 @@
 import * as T from "three";
 import { group, part, bake } from "./models.js";
 
+import { fort } from "./forts.js";
 export const lanes = [-16, 0, 16],
   camps = [
     [-18, -8],
@@ -18,7 +19,7 @@ function tile(parent) {
   }
   for (const cell of cells.values()) bake(cell);
 }
-const onRoad = (z) => lanes.some((l) => Math.abs(l - z) < 2.5);
+const onRoad = (z) => lanes.some((l) => Math.abs(l - z) < 2.8);
 export const bounds = { x: 32, z: 21 };
 export function battlefield(scene) {
   let seed = 17;
@@ -28,12 +29,13 @@ export function battlefield(scene) {
     water = group(scene),
     trees = group(scene);
   const put = (...a) => part(land, ...a);
-  const blocks = [];
+  const blocks = [],
+    forts = [];
   const clusters = new Map();
   const shadow = (x, z, w, d = w) =>
     put("drum", 0x39744e, x, 0.012, z, w, 0.014, d);
   for (const s of [-1, 1]) {
-    put("box", 0x72af50, s * 31.25, -0.51, 0, 57.5, 1, 72);
+    put("box", 0x649b54, s * 31.25, -0.51, 0, 57.5, 1, 72);
     const x = s * 28,
       c = s > 0 ? 0xff454e : 0x329dff;
     for (let i = 0; i < 3; i++)
@@ -46,31 +48,14 @@ export function battlefield(scene) {
         8 - i * 0.65,
         0.06,
       );
-    put("drum", 0x334256, x, 0.35, 0, 2.7, 0.55);
-    put("taper", 0xf1be59, x, 0.72, 0, 2.1, 0.23);
-    put("gem", c, x, 2.4, 0, 2, 3.4);
-    blocks.push([x, 0, 1.7]);
-    for (const z of lanes) {
-      const tx = s * 17,
-        tz = z + (z < 0 ? -2.7 : 2.7);
-      blocks.push([tx, tz, 1.13]);
-      shadow(tx, tz, 2.6);
-      for (let i = 0; i < 4; i++)
-        put(
-          "drum",
-          [0x344561, 0xdac29a, c, 0x465271][i],
-          tx,
-          0.26 + i * 0.51,
-          tz,
-          2 - i * 0.22,
-          0.54,
-        );
-      for (const side of [-1, 1])
-        put("cone", 0xf9cd76, tx + 0.61 * side, 2.39, tz, 0.44, 1.55);
-      put("gem", c, tx, 2.74, tz, 1, 1.65);
-      put("box", c, tx, 1.47, tz + 0.78, 0.68, 0.88, 0.09);
-      put("gem", 0xffec96, tx, 1.48, tz + 0.87, 0.46, 0.55, 0.11);
+    function place(x, z, core) {
+      const f = fort(scene, x, z, core);
+      forts.push(f);
+      blocks.push([x, z, core ? 1.8 : 1.29, f]);
+      shadow(x, z, core ? 4 : 2.65);
     }
+    place(x, 0, true);
+    for (const z of lanes) place(s * 17, z + (z < 0 ? -2.7 : 2.7), false);
     for (const sign of [-1, 1]) {
       for (const a of [12, 24])
         put("box", 0xbdaa79, s * a, 0.005, 0, a === 24 ? 4 : 2.5, 0.022, 32);
@@ -86,7 +71,20 @@ export function battlefield(scene) {
           for (let i = -1; i <= 1; i++) {
             put("box", 0x53665e, x + i, 0.48, z, 0.99, 0.96, 1.22);
             put("box", 0x8eac55, x + i, 1, z, 1.06, 0.19, 1.36);
-            blocks.push([x + i, z, 1.03]);
+            blocks.push([x + i, z, 0.96]);
+          }
+          for (let k = -2; k <= 2; k++) {
+            put(
+              "rock",
+              choose([0x72877c, 0x82998b, 0x53665e]),
+              x + k * 0.66,
+              0.37,
+              z + 0.55,
+              0.91,
+              rand() + 0.62,
+              0.75,
+            );
+            put("rock", 0x6caa44, x + k * 0.68, 0.98, z + 0.4, 0.81, 0.48);
           }
           pine(x, z, 0.85);
           pine(x + 1, z, 0.62);
@@ -98,7 +96,7 @@ export function battlefield(scene) {
       put("cone", 0xc3d853, s * 2.28, 0.24, i, 0.21, 0.84);
     }
   }
-  put("box", 0x239ea9, 0, -0.55, 0, 5.1, 1, 72);
+  put("box", 0x168a99, 0, -0.55, 0, 5.1, 1, 72);
   for (let i = 0; i < 240; i++) {
     const z = rand() * 54 - 27;
     if (!onRoad(z))
@@ -116,34 +114,64 @@ export function battlefield(scene) {
   }
   bake(water);
   for (const z of lanes) {
-    put("box", 0x876d57, 0, 0.037, z, 52, 0.045, 4.9);
+    put("box", 0x876d57, 0, 0.037, z, 52, 0.045, 5.6);
     for (let i = -20; i <= 20; i++)
       for (let j = -2; j <= 2; j++) {
         const bridge = Math.abs(i) <= 2;
         const color = bridge
           ? choose([0xa86543, 0xc38c5b])
           : choose([0xcabfa7, 0xbcb39e, 0xd2c8b4, 0xd6c2a6]);
-        put("box", color, i * 1.25, 0.067, z + j * 0.98, 1.216, 0.036, 0.95);
+        put("box", color, i * 1.25, 0.067, z + j * 1.12, 1.216, 0.036, 1.1);
         if (!bridge && rand() < 0.45)
           put(
             "rock",
             0xb4ac96,
             i * 1.25 + rand() - 0.5,
             0.084,
-            z + j * 0.98,
+            z + j * 1.12,
             0.32,
             0.012,
             0.15,
           );
       }
     for (const s of [-1, 1]) {
-      put("box", 0x704734, 0, 0.14, z + s * 2.4, 6.4, 0.25, 0.23);
+      put("box", 0x704734, 0, 0.14, z + s * 2.72, 6.4, 0.25, 0.23);
       for (const x of [-3, 3]) {
-        put("drum", 0x644129, x, 0.44, z + s * 2.4, 0.44, 0.88);
-        put("gem", 0xffd481, x, 0.95, z + s * 2.4, 0.45, 0.5);
+        put("drum", 0x644129, x, 0.44, z + s * 2.72, 0.44, 0.88);
+        put("gem", 0xffd481, x, 0.95, z + s * 2.72, 0.45, 0.5);
       }
     }
   }
+  for (const z of lanes)
+    for (const s of [-1, 1]) {
+      for (let i = 4; i < 25; i += 2) {
+        for (const side of [-1, 1]) {
+          put("box", 0x8d795c, s * i, 0.09, z + side * 2.52, 1.92, 0.01, 0.052);
+          put(
+            "box",
+            0xdcb573,
+            s * i,
+            0.097,
+            z + side * 2.52,
+            0.28,
+            0.01,
+            0.28,
+          ).rotation.y = Math.PI / 4;
+        }
+      }
+      for (const x of [8, 16, 23]) {
+        for (const [w, c] of [
+          [2.04, 0x988364],
+          [1.92, 0xded2b1],
+          [1.64, 0xb8ab90],
+        ])
+          put("drum", c, s * x, 0.089 + (2.1 - w) * 0.02, z, w, 0.006);
+        for (let i = 0; i < 4; i++)
+          put("box", 0x907d66, s * x, 0.102, z, 0.105, 0.008, 1.56).rotation.y =
+            (i * Math.PI) / 4;
+        put("drum", s < 0 ? 0x67c5da : 0xe48b71, s * x, 0.11, z, 0.48, 0.018);
+      }
+    }
   // Batch repeated scenery per spatial cell so off-camera vegetation is culled.
   function pine(x, z, size) {
     shadow(x, z, 2.4 * size);
@@ -272,12 +300,15 @@ export function battlefield(scene) {
     },
   );
   return {
+    land,
+    forts,
     trees,
     detail,
     enemies,
     water,
     constrain(p) {
-      for (const [x, z, r] of blocks) {
+      for (const [x, z, r, f] of blocks) {
+        if (f && !f.hp) continue;
         const dx = p.x - x,
           dz = p.z - z,
           d = Math.hypot(dx, dz);

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260">
+<defs>
+<linearGradient id="armor"><stop stop-color="#608ebf"/><stop offset=".5" stop-color="#eaffff"/><stop offset=".51" stop-color="#9dc4e7"/><stop offset="1" stop-color="#335080"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff7b8"/><stop offset="1" stop-color="#d87d29"/></linearGradient>
+<g id="side"><path fill="#17468d" stroke="url(#sun)" stroke-width="7" d="M-8 268L12 190 60 169 93 206 64 268"/>
+<path fill="url(#sun)" d="M78 122 28 49 44 111 68 146 34 117 58 154 80 166"/>
+<path fill="#70ffff" d="M72 127L106 138 103 146 83 143Z"/></g>
+</defs>
+<path fill="#103a75" d="M120 39Q177 -11 216 19Q177 23 170 88L139 94Z"/>
+<path fill="#278de4" d="M110 82Q83 6 176 4L152 16 135 61Z"/>
+<path fill="#07172d" stroke="#ffcd6b" stroke-width="6" d="M38 260L81 161H158L205 260"/>
+<path fill="url(#armor)" d="M61 131L68 85 89 61 120 49 151 61 172 85 179 131 163 177 120 210 77 177Z"/>
+<path fill="#081731" d="M63 111L120 125 177 111 158 155 120 190 82 155Z"/>
+<use href="#side"/><use href="#side" transform="translate(240) scale(-1 1)"/>
+<path fill="url(#sun)" d="M120 31L135 105 175 93 171 111 132 130 120 194 108 130 69 111 65 93 105 105Z"/>
+<path fill="#0faec9" stroke="#fff7c2" stroke-width="3" d="M120 75L131 104 120 126 109 104Z"/>
+<path fill="url(#sun)" d="M60 189L120 215 180 189 120 256Z"/>
+<path fill="#31ecff" d="M120 211L135 224 120 242 105 224Z"/>
+</svg>

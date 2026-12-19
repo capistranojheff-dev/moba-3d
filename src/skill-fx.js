@@ -31,14 +31,15 @@ export function skillEffects(scene) {
       root.add(arc);
     }
     if (i === 1) {
-      part(root, "box", 0x81ffff, 0, 0.02, 2.6, 0.21, 0.03, 5.2);
-      part(root, "cone", 0xbaffff, 0, 0.02, 5.4, 1.12, 1.2, 0.11).rotation.x =
+      part(root, "box", 0x81ffff, 0, 0.02, 2.1, 0.21, 0.03, 4.2);
+      part(root, "cone", 0xbaffff, 0, 0.02, 4.4, 1.12, 1.2, 0.11).rotation.x =
         Math.PI / 2;
     }
     root.visible = false;
     return root;
   });
   const wind = group(scene);
+  wind.scale.setScalar(skills[0].range / 4);
   for (let i = 0; i < 3; i++) {
     const mesh = new T.Mesh(
       new T.RingGeometry(2.55 + i * 0.57, 2.71 + i * 0.57, 32, 1, i * 2, 4.25),
@@ -96,6 +97,7 @@ export function skillEffects(scene) {
   );
   shock.rotation.x = Math.PI / 2;
   wave.add(shock);
+  slam.scale.setScalar(skills[2].range / 5.6);
   slam.visible = false;
   const dust = new T.OctahedronGeometry(0.11),
     streak = new T.BoxGeometry(0.12, 0.08, 1.4);
