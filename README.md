@@ -1,6 +1,6 @@
 # Dawnspire — The Verdant Crossing
 
-An original single-player 3D training lane for mobile browsers. All models, animations and interface artwork are generated locally with Three.js, CSS and SVG. No account, game server, API key or asset download is needed to play.
+An original single-player three-lane 3D training battlefield for mobile browsers. All models, animations and interface artwork are generated locally with Three.js, CSS and SVG. No account, game server, API key or asset download is needed to play.
 
 ## Publish from your phone
 
@@ -12,11 +12,13 @@ An original single-player 3D training lane for mobile browsers. All models, anim
 
 ## Play
 
-Use a current WebGL 2 browser. Turn the phone sideways, tap **Play**, and drag the left joystick. Move right toward the bullseye on the bridge. Tap or hold the sword while close to the target. Three hits earn 25 gold. The target returns after three seconds. The top-left map tracks your position between the two bases.
+Open the game in a current WebGL 2 browser and turn the phone sideways. **Play** requests fullscreen and landscape where supported. Either landscape direction works. If the browser declines the request, rotate manually and turn off the phone’s rotation lock if necessary. Portrait and Settings pause the match. Returning to landscape resumes it.
 
-Use **WASD** and **Space** on desktop. The fullscreen toggle appears when the browser supports it. On iPhone, Safari's **Share → Add to Home Screen** is another way to launch the game. If graphics fail to load, try an updated browser outside any in-app web view.
+From the blue base, go up for **EXP**, right for **Mid**, or down for **Gold**. Follow any lane across the bridge to the red base. The purple map markers are jungle camps. The two jungle trails also cross the shallow river. The white dot tracks you. Towers mark defensive positions and do not yet fire.
 
-Skills I–III are placeholders. Health, mana and level are starting indicators. This phase has no enemy AI, progression, multiplayer or win condition. Reload to restart.
+Drag the left joystick and hold the sword near a bullseye or camp creature. The three-hit combo deals 28, 32 and 40 damage. Each defeated target grants 25 gold and returns after three seconds. The star casts a short-range pulse with a four-second cooldown. On desktop use **WASD**, **Space** and **Q**.
+
+Use the gear to change camera distance, effects, sound or hit-stop. Choose Low for fewer particles and less vegetation detail. Settings last until reload. Skills II and III are placeholders. Health, mana and level are starting indicators. This training mode has stationary enemies, no progression, multiplayer or win condition. Reload to restart.
 
 ## Develop in the cloud
 
@@ -24,12 +26,15 @@ Use Node.js 24 from the checkout root.
 
 ```sh
 npm ci
+node --test
 npm run dev
 ```
 
 Run `npm run build` and then `npm run preview` to test the static site. Vite uses relative asset paths for project subdirectories. GitHub Actions publishes only `dist/`.
 
 - `src/main.js` runs rendering, camera follow, combat and HUD updates.
+- `src/combat.js` handles action timing, procedural sound and pooled effects.
+- `src/display.js` manages orientation, settings and minimap coordinates.
 - `src/models.js` builds the articulated warrior and batches static geometry.
 - `src/world.js` generates the seeded terrain, bases, river, target and movement limits.
 - `src/input.js` handles independent pointer capture and keyboard input.
