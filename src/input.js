@@ -41,13 +41,14 @@ export function controls(stick, attack) {
     if (e.code === "Space") e.preventDefault();
   };
   window.onkeyup = (e) => keys.delete(e.code);
-  window.onblur = () => {
+  const reset = (window.onblur = () => {
     keys.clear();
     attacks.clear();
     release();
-  };
+  });
   window.oncontextmenu = (e) => e.preventDefault();
   return {
+    reset,
     get x() {
       return x + keys.has("KeyD") - keys.has("KeyA");
     },

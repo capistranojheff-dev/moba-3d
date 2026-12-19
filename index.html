@@ -46,7 +46,10 @@
       </div>
     </section>
     <section id="hud" hidden>
-      <div id="map"><i></i></div>
+      <div id="map">
+        <i></i><canvas id="atlas" width="320" height="210"></canvas
+        ><span id="lane">Mid</span>
+      </div>
       <div id="stats">
         <span id="time">00:00</span><b id="gold">0</b
         ><span id="fps">— FPS</span>
@@ -56,18 +59,49 @@
         <div></div>
         <div></div>
       </div>
-      <div id="enemy"><div></div></div>
+      <div id="enemy" hidden><div></div></div>
       <div id="stick"><i></i></div>
       <div id="actions">
         <button id="attack" aria-label="Attack">
           <svg viewBox="0 0 64 64"><use href="#blade" /></svg>
         </button>
-        <button class="skill" disabled>I</button
+        <button class="skill" id="cast" aria-label="Cast pulse">✦</button
         ><button class="skill" disabled>II</button
         ><button class="skill" disabled>III</button>
       </div>
     </section>
     <button id="full" aria-label="Toggle fullscreen" hidden>⛶</button>
+    <button id="settings" aria-label="Settings">⚙</button>
+    <section id="options" hidden>
+      <div>
+        <h2>Settings</h2>
+        <label
+          >Camera
+          <select id="distance">
+            <option value="8">Close</option>
+            <option value="9.6" selected>Normal</option>
+            <option value="11.8">Far</option>
+          </select></label
+        >
+        <label
+          >Effects
+          <select id="quality">
+            <option>High</option>
+            <option>Low</option>
+          </select></label
+        >
+        <label>Sound <input id="audio" type="checkbox" checked /></label>
+        <label>Hit stop <input id="stop" type="checkbox" checked /></label>
+        <button id="resume">Done</button>
+      </div>
+    </section>
+    <section id="rotate">
+      <div>
+        <i></i>
+        <h2>Rotate Your Phone</h2>
+        Turn sideways to enter Dawnspire
+      </div>
+    </section>
     <section id="status" role="status">Preparing the crossing…</section>
     <script>
       function fail(message) {

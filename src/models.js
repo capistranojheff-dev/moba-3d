@@ -80,6 +80,9 @@ export function warrior(scene) {
   piece("box", gold, 0, 0.83, 0.41, 0.09, 0.39, 0.07);
   piece("rock", blue, 0, 1.34, -0.17, 0.24, 0.37, 0.88).rotation.x = 0.33;
   piece("cone", blue, 0, 1.15, -0.56, 0.26, 0.62).rotation.x = 0.55;
+  let sword;
+  const knees = [],
+    feet = [];
   const legs = [],
     arms = [];
   for (const s of [-1, 1]) {
@@ -88,9 +91,15 @@ export function warrior(scene) {
     piece("cone", gold, s * 0.36, 1, 0.02, 0.19, 0.55).rotation.z = -s * 0.46;
     const leg = group(root, s * 0.205, 0.76);
     part(leg, "drum", dark, 0, -0.24, 0, 0.32, 0.49);
-    part(leg, "taper", steel, 0, -0.51, 0, 0.38, 0.32);
-    part(leg, "box", dark, 0, -0.65, 0.055, 0.35, 0.21, 0.47);
+    const knee = group(leg, 0, -0.39);
+    knees.push(knee);
+    const foot = group(knee, 0, -0.26);
+    feet.push(foot);
+    part(knee, "taper", steel, 0, -0.12, 0, 0.38, 0.32);
+    part(foot, "box", dark, 0, 0, 0.055, 0.35, 0.21, 0.47);
     part(leg, "drum", gold, 0, -0.39, 0, 0.4, 0.07);
+    bake(knee);
+    bake(foot);
     legs.push(leg);
     const arm = group(body, s * 0.51, 0.37, 0);
     part(arm, "drum", dark, 0, -0.31, 0, 0.29, 0.59);
@@ -101,7 +110,7 @@ export function warrior(scene) {
     arm.rotation.z = s * 0.16;
     arms.push(arm);
     if (s === -1) {
-      const sword = group(arm, 0, -0.64, 0.12);
+      sword = group(arm, 0, -0.64, 0.12);
       sword.rotation.x = 0.92;
       sword.rotation.z = 0.46;
       part(sword, "drum", gold, 0, 0.05, 0, 0.1, 0.66);
@@ -109,24 +118,70 @@ export function warrior(scene) {
       part(sword, "box", steel, 0, 0.92, 0, 0.26, 1.06, 0.1);
       part(sword, "cone", steel, 0, 1.61, 0, 0.29, 0.38, 0.12);
       part(sword, "box", 0x24ceff, 0, 0.91, 0.055, 0.07, 0.96, 0.02);
+      part(sword, "gem", 0x67ffff, 0, 0.35, 0.13, 0.21, 0.26, 0.09);
+      sword.scale.y = 1.12;
       bake(sword);
     }
     bake(leg);
     bake(arm);
   }
+  piece("gem", gold, 0, 0.2, -0.46, 0.39, 0.5, 0.11);
   bake(body);
-  let phase = 0;
+  root.scale.y = 1.08;
+  let phase = 0,
+    stride = 0;
   return {
     root,
-    animate(t, dt, speed, attack) {
-      phase += dt * 11;
-      const swing = Math.sin(phase) * speed;
-      body.position.y = 0.84 + 0.028 * Math.sin(t * 3) + 0.09 * Math.abs(swing);
-      body.rotation.y = 0.13 * swing + attack * 1.65;
-      legs[0].rotation.x = swing * 0.67;
-      legs[1].rotation.x = -swing * 0.67;
-      arms[0].rotation.x = swing * 0.55 - attack * 1.45;
-      arms[1].rotation.x = -swing * 0.55;
+    sword,
+    animate(t, dt, speed, pose = {}) {
+      stride = T.MathUtils.damp(stride, speed, 19, dt);
+      phase += dt * (6 + stride * 9) * Math.min(1, stride * 5);
+      const { weight = 0, sweep = 0, index = 0, cast = false } = pose;
+      const overhead = index === 2 && !cast;
+      const swing = Math.sin(phase) * stride;
+      const twist = overhead
+        ? -0.06 - sweep * 0.32
+        : sweep * (index === 1 ? -1 : 1);
+      const drive = weight * (1 - Math.abs(sweep) * 0.6);
+      body.position.set(
+        0.035 * swing,
+        0.84 + 0.024 * Math.sin(t * 3) + 0.045 * Math.abs(swing) - 0.07 * drive,
+        0.16 * drive,
+      );
+      body.rotation.set(
+        0.17 * stride + drive * (overhead ? 0.21 : 0.1),
+        0.17 * swing * (1 - weight) + weight * (twist + 0.51),
+        -0.055 * swing - 0.11 * weight * twist,
+      );
+      for (let i = 0; i < 2; i++) {
+        const s = i ? 1 : -1,
+          lift = Math.max(0, s * Math.cos(phase)) * stride;
+        const bend = 0.98 * lift + 0.26 * drive;
+        const thigh =
+          s * swing * 0.72 - bend * 0.5 + s * 0.34 * drive * (1 - stride);
+        legs[i].rotation.x = thigh;
+        legs[i].position.y =
+          0.76 -
+          0.39 * (1 - Math.cos(thigh)) -
+          0.26 * (1 - Math.cos(thigh + bend)) +
+          0.21 * lift;
+        knees[i].rotation.x = bend;
+        feet[i].rotation.x = -thigh - bend + 0.33 * lift;
+        const pitch = cast
+          ? -2.25
+          : i
+            ? 0.48
+            : overhead
+              ? -1.55 + sweep * 1.1
+              : -1.48 + sweep * (index === 1 ? -0.53 : 0.28);
+        arms[i].rotation.set(
+          T.MathUtils.lerp(-s * swing * 0.64 - 0.12, pitch, weight),
+          0,
+          s * (0.16 + 0.21 * weight),
+        );
+      }
+      sword.rotation.x = T.MathUtils.lerp(0.92 + 0.26 * swing, 3.07, weight);
+      sword.rotation.z = 0.46 * (1 - weight);
     },
   };
 }

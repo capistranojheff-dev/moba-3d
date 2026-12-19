@@ -1,3 +1,5 @@
+import { display, minimap } from "./display.js";
+import { action, nearest, sound, effects } from "./combat.js";
 import * as T from "three";
 import { warrior } from "./models.js";
 import { battlefield, bounds } from "./world.js";
@@ -22,7 +24,7 @@ sun.position.set(-6, 10, 5);
 scene.add(sun, new T.HemisphereLight(0xe2f5ff, 0xacc0bb, 1.78));
 const hero = warrior(scene),
   p = hero.root.position;
-const { target, constrain, water, trees } = battlefield(scene);
+const { enemies, constrain, water, trees, detail } = battlefield(scene);
 p.set(-5, 0.1, 0);
 hero.root.rotation.y = -0.36;
 // Contact shadows keep the mobile renderer to one pass.
@@ -41,37 +43,40 @@ function shade(parent, r) {
   parent.add(mesh);
 }
 shade(hero.root, 0.76);
-shade(target, 0.62);
-const arc = new T.Mesh(
-  new T.RingGeometry(1.28, 1.46, 24, 1, 0.2, 2.74),
-  new T.MeshBasicMaterial({
-    color: 0xffef97,
-    transparent: true,
-    side: T.DoubleSide,
-    depthWrite: false,
-  }),
-);
-arc.rotation.x = Math.PI / 2;
-arc.position.y = 1;
-arc.visible = false;
-hero.root.add(arc);
-
+for (const e of enemies) {
+  shade(e.model, 0.7);
+  e.bar = $("enemy").cloneNode(true);
+  e.bar.removeAttribute("id");
+  e.bar.className = "enemy";
+  $("hud").append(e.bar);
+}
 trees.visible = false;
-const input = controls($("stick"), $("attack"));
+const input = controls($("stick"), $("attack")),
+  audio = sound(),
+  fx = effects(scene, hero.root, $("hud")),
+  map = minimap();
 let playing = false,
   elapsed = 0,
-  cooldown = 0,
-  health = 3,
-  respawn = 0,
-  coins = 0;
+  coins = 0,
+  combo = 0,
+  expires = 0,
+  pose = null,
+  freeze = 0,
+  shake = 0,
+  castReady = 0,
+  queued = false;
 const follow = new T.Vector3(),
   velocity = new T.Vector3(),
   direction = new T.Vector3();
 let quality = 1;
+const screenState = display(resize, () => {
+  input.reset();
+  queued = false;
+});
 function resize() {
   const aspect = innerWidth / innerHeight;
   const height = playing
-    ? Math.max(14, 11 / aspect)
+    ? Number($("distance").value)
     : Math.max(4.6, 7 / aspect);
   camera.top = height / 2;
   camera.bottom = -camera.top;
@@ -93,55 +98,61 @@ function resize() {
     camera.lookAt(follow);
   }
 }
-window.addEventListener("resize", resize);
 resize();
 $("play").onclick = () => {
+  screenState.enter();
+  audio.unlock();
   playing = true;
   trees.visible = true;
   $("menu").hidden = true;
   $("hud").hidden = false;
+  p.set(-24, 0.13, 0);
+  hero.root.rotation.y = Math.PI / 2;
   follow.copy(p);
-  camera.position.copy(follow).add(new T.Vector3(0, 16, 12));
+  camera.position.copy(follow).add(new T.Vector3(0, 14, 12));
   camera.lookAt(follow);
   resize();
 };
-const doc = document.documentElement;
-if (document.fullscreenEnabled || document.webkitFullscreenEnabled) {
-  $("full").hidden = false;
-  $("full").onclick = async () => {
-    try {
-      if (document.fullscreenElement || document.webkitFullscreenElement)
-        await (document.exitFullscreen || document.webkitExitFullscreen).call(
-          document,
-        );
-      else
-        await (doc.requestFullscreen || doc.webkitRequestFullscreen).call(doc);
-    } catch {
-      $("full").hidden = true;
-    }
-  };
+function start(cast = false) {
+  if (!playing || screenState.paused) return;
+  if (pose) {
+    if (cast && elapsed >= castReady) queued = "cast";
+    else if (!cast && pose.sweep >= 0 && !queued) queued = "strike";
+    return;
+  }
+  if (cast && elapsed < castReady) return;
+  if (elapsed > expires) combo = 0;
+  pose = action(combo, cast);
+  pose.target = nearest(enemies, p, cast ? 4 : undefined);
+  if (cast) castReady = elapsed + 4;
+  else {
+    combo = (combo + 1) % 3;
+    expires = elapsed + 1.32;
+  }
+  pose.sounded = false;
 }
-function strike() {
-  if (!playing || cooldown > 0) return;
-  cooldown = 0.56;
-  if (!target.visible || p.distanceTo(target.position) > 2.6) return;
-  hero.root.rotation.y = Math.atan2(
-    target.position.x - p.x,
-    target.position.z - p.z,
-  );
-  health--;
-  $("enemy").firstElementChild.style.width = (health / 3) * 100 + "%";
-  if (!health) {
-    target.visible = false;
-    respawn = 3;
+$("attack").addEventListener("pointerdown", () => start());
+$("cast").onpointerdown = () => start(true);
+window.addEventListener("keydown", (e) => {
+  if (!e.repeat && ["Space", "KeyQ"].includes(e.code)) start(e.code === "KeyQ");
+});
+function hit(e, damage) {
+  if (
+    !e ||
+    e.hp <= 0 ||
+    e.model.position.distanceTo(p) > (pose.cast ? 4 : 2.55)
+  )
+    return;
+  e.hp = Math.max(0, e.hp - damage);
+  fx.impact(e, damage, $("quality").value === "High");
+  if ($("audio").checked) audio.play(true, pose.index);
+  shake = 0.1;
+  if ($("stop").checked) freeze = 0.036;
+  if (!e.hp) {
+    e.timer = 3;
     $("gold").textContent = coins += 25;
   }
 }
-$("attack").addEventListener("pointerdown", strike);
-window.addEventListener("keydown", (e) => {
-  if (e.code === "Space") strike();
-});
-
 const anchor = new T.Vector3();
 function label(el, pos, height) {
   anchor.copy(pos);
@@ -156,35 +167,78 @@ function label(el, pos, height) {
 }
 function update(dt) {
   elapsed += dt;
+  const high = $("quality").value === "High";
+  detail.visible = high && quality > 0.68;
   direction.set(input.x, 0, input.z).clampLength(0, 1);
-  velocity.lerp(direction, 1 - Math.exp(-18 * dt));
-  p.addScaledVector(velocity, dt * 5.8);
+  velocity.lerp(direction, 1 - Math.exp(-36 * dt));
+  if (!direction.lengthSq()) velocity.setScalar(0);
+  p.addScaledVector(velocity, dt * 6.4);
   constrain(p);
-  const angle = Math.atan2(velocity.x, velocity.z) - hero.root.rotation.y;
-  if (velocity.lengthSq() > 0.001 && cooldown < 0.25)
-    hero.root.rotation.y +=
-      Math.atan2(Math.sin(angle), Math.cos(angle)) * (1 - Math.exp(-16 * dt));
-  cooldown = Math.max(0, cooldown - dt);
-  if (input.attacking) strike();
-  const swing = Math.sin(Math.PI * Math.max(0, (cooldown - 0.17) / 0.39));
-  hero.animate(elapsed, dt, velocity.length(), swing);
-  arc.visible = swing > 0.04;
-  arc.material.opacity = swing * 0.85;
-  $("attack").classList.toggle("busy", cooldown > 0);
-  if (!target.visible && (respawn -= dt) <= 0) {
-    health = 3;
-    target.visible = true;
-    $("enemy").firstElementChild.style.width = "100%";
+  if (!pose && (input.attacking || queued)) {
+    const cast = queued === "cast";
+    queued = false;
+    start(cast);
   }
-  follow.lerp(p, 1 - Math.exp(-8 * dt));
-  camera.position.set(follow.x, 16, follow.z + 12);
+  const target = pose?.target;
+  const aim = target?.hp > 0 && pose.sweep <= 0;
+  const facing = aim
+    ? Math.atan2(target.model.position.x - p.x, target.model.position.z - p.z)
+    : Math.atan2(velocity.x, velocity.z);
+  if (aim || (velocity.lengthSq() > 0.001 && (!pose || pose.sweep >= 1))) {
+    const diff = facing - hero.root.rotation.y;
+    hero.root.rotation.y +=
+      Math.atan2(Math.sin(diff), Math.cos(diff)) *
+      (1 - Math.exp(-(aim ? 31 : 21) * dt));
+  }
+  if (pose) {
+    pose.step(dt, velocity.lengthSq() > 0.01);
+    if (!pose.sounded && pose.weight > 0.55) {
+      pose.sounded = true;
+      if ($("audio").checked) audio.play(false, pose.index);
+    }
+    if (pose.hit) {
+      if (pose.cast) {
+        fx.pulse(p);
+        enemies.forEach((e) => hit(e, 35));
+      } else hit(target, [28, 32, 40][pose.index]);
+    }
+    if (pose.done) pose = null;
+  }
+  hero.animate(elapsed, dt, velocity.length(), pose ?? undefined);
+  $("attack").classList.toggle("busy", !!pose && !pose.cast);
+  const remaining = Math.ceil(castReady - elapsed);
+  $("cast").disabled = remaining > 0;
+  $("cast").textContent = remaining > 0 ? remaining : "✦";
+  follow.lerp(p, 1 - Math.exp(-15 * dt));
+  const j = high ? shake * 0.65 : 0;
+  shake = Math.max(0, shake - dt);
+  camera.position.set(
+    T.MathUtils.clamp(follow.x, -bounds.x, bounds.x) +
+      j * Math.sin(elapsed * 134),
+    14,
+    T.MathUtils.clamp(follow.z, -bounds.z, bounds.z) +
+      12 +
+      j * Math.cos(elapsed * 127),
+  );
   camera.updateMatrixWorld();
-  label($("bars"), p, 2.8);
-  $("enemy").hidden = !target.visible;
-  label($("enemy"), target.position, 2.5);
-  const dot = $("map").firstElementChild;
-  dot.style.left = 50 + (p.x / bounds.x) * 47 + "%";
-  dot.style.top = 50 + (p.z / bounds.z) * 44 + "%";
+  label($("bars"), p, 2.98);
+  for (const e of enemies) {
+    e.flash = Math.max(0, e.flash - dt);
+    if (!e.hp && (e.timer -= dt) <= 0) e.hp = 100;
+    e.model.visible = e.hp > 0 || e.flash > 0;
+    e.model.children[0].material.emissive.setRGB(
+      e.flash * 6,
+      e.flash * 3,
+      e.flash,
+    );
+    e.bar.hidden = !e.hp || p.distanceToSquared(e.model.position) > 144;
+    if (!e.bar.hidden) {
+      e.bar.firstElementChild.style.width = e.hp + "%";
+      label(e.bar, e.model.position, 2.47);
+    }
+  }
+  fx.update(dt, pose, label);
+  map(p);
   $("time").textContent = [Math.floor(elapsed / 60), Math.floor(elapsed % 60)]
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
@@ -196,8 +250,19 @@ let last = performance.now(),
 function frame(now) {
   const dt = Math.min(0.08, (now - last) / 1000);
   last = now;
+  if (screenState.paused) {
+    requestAnimationFrame(frame);
+    sample = now;
+    frames = 0;
+    return;
+  }
+  if (freeze > 0) {
+    freeze -= dt;
+    requestAnimationFrame(frame);
+    return;
+  }
   if (playing) update(dt);
-  else hero.animate(now / 1000, dt, 0, 0);
+  else hero.animate(now / 1000, dt, 0);
   water.position.z = 0.42 * Math.sin(now * 0.001);
   renderer.render(scene, camera);
   frames++;
